@@ -1,6 +1,7 @@
 /* Nội dung ôn tập. Sửa câu hỏi ở đây, không cần đụng tới app.js.
    mc:   [câu hỏi, đáp án đúng, [đáp án sai], giải thích tiếng Việt, hình (tùy chọn)]
    tf:   [câu, true/false, giải thích]
+   write: [câu hỏi, [các cụm từ đúng thứ tự], câu hỏi tiếng Việt, hình (tùy chọn)]
    bank: { s:[["trước ___ sau","đáp án"]], extra:["từ thừa"] }
    sort: { q, bins:[tên nhóm], items:[[hình, chữ, số thứ tự nhóm]] }   venn: bins = [trái, cả hai, phải] */
 const UNITS = [
@@ -76,10 +77,10 @@ const UNITS = [
       ['Which hair colour is the most common?', 'black', ['brown', 'blonde', 'red'], 'Most common là nhiều nhất. Black có 9 vạch.', 'tally:Black=9,Brown=6,Blonde=3,Red=1'],
       ['How many more children have black hair than brown hair?', '3', ['6', '9', '15'], '9 − 6 = 3.', 'tally:Black=9,Brown=6,Blonde=3,Red=1']
     ] },
-    { id: 'write', name: 'Write your answer', vi: 'Tự luận', write: [
-      ['Write two ways we can sort humans.', 'We can sort humans by their hair colour and their height.', ['I wrote one trait we can see.', 'I wrote a second trait we can see.']],
-      ['Look at Leo and Ben. Write one thing that is similar and one thing that is different.', 'They both have short hair. Leo has blonde hair, but Ben has red hair.', ['I wrote one similar thing.', 'I wrote one different thing.'], 'faces:leo,ben'],
-      ['Why can a fingerprint help us identify a person?', 'Because every person has a different fingerprint.', ['I wrote that fingerprints are different.', 'I wrote a full sentence.']]
+    { id: 'write', name: 'Write your answer', vi: 'Xếp thành câu trả lời', write: [
+      ['Write two ways we can sort humans.', ['We can sort', 'humans', 'by hair colour', 'and height.'], 'Viết 2 cách phân loại con người.'],
+      ['Look at Leo and Ben. What is similar? What is different?', ['They both have', 'short hair,', 'but Ben has', 'red hair.'], 'Hai bạn giống nhau và khác nhau ở điểm nào?', 'faces:leo,ben'],
+      ['Why can a fingerprint help us identify a person?', ['Every person', 'has', 'a different', 'fingerprint.'], 'Vì sao vân tay giúp ta nhận ra một người?', 'print:whorl']
     ] }
   ]
 },
@@ -153,10 +154,10 @@ const UNITS = [
       ['Which one does not belong?', 'worm', ['ant', 'bee', 'ladybird'], 'Giun không có chân, ba con kia có 6 chân.', 'em:ant,bee,ladybird,worm'],
       ['Which one does not belong?', 'fish', ['parrot', 'duck', 'chicken'], 'Cá có vảy, ba con kia là chim, có lông vũ.', 'em:parrot,fish,duck,chicken']
     ] },
-    { id: 'write', name: 'Write your answer', vi: 'Tự luận', write: [
-      ['Why do scientists put living things into groups?', 'Scientists group living things to make them easier to study.', ['I wrote "easier to study".', 'I wrote a full sentence.']],
-      ['Write two ways we can sort animals.', 'We can sort animals by their habitat and by the number of legs.', ['I wrote one way.', 'I wrote a second way.']],
-      ['A duck and a parrot are in the same group. What do they have in common?', 'They both have feathers. They also have two legs and wings.', ['I wrote something they share.', 'I wrote a full sentence.'], 'em:duck,parrot']
+    { id: 'write', name: 'Write your answer', vi: 'Xếp thành câu trả lời', write: [
+      ['Why do scientists put living things into groups?', ['Living things', 'in groups', 'are easier', 'to study.'], 'Vì sao nhà khoa học chia sinh vật thành nhóm?', 'em:tiger,flower,spider'],
+      ['Write two ways we can sort animals.', ['We can sort', 'animals', 'by habitat', 'and number of legs.'], 'Viết 2 cách phân loại động vật.', 'em:fish,rabbit,ant'],
+      ['A duck and a parrot are in the same group. What do they have in common?', ['They both', 'have', 'feathers', 'and wings.'], 'Vịt và vẹt có điểm gì chung?', 'em:duck,parrot']
     ] }
   ]
 },
@@ -235,15 +236,15 @@ const UNITS = [
       ['Which one does not belong?', 'loud', ['hot', 'rough', 'wet'], 'Loud nói về âm thanh, ba từ kia nói về xúc giác.'],
       ['Which one does not belong?', 'pencil', ['ears', 'nose', 'skin'], 'Bút chì không phải cơ quan cảm giác.']
     ] },
-    { id: 'write', name: 'Write your answer', vi: 'Tự luận', write: [
-      ['Write the five senses.', 'Hearing, touch, sight, smell and taste.', ['I wrote hearing and touch.', 'I wrote sight, smell and taste.']],
-      ['You cannot see, but you hold sandpaper. How do you know what it is?', 'I use my sense of touch. My skin feels that it is rough.', ['I wrote "touch" or "skin".', 'I wrote "rough".']],
-      ['Write one loud sound and one quiet sound.', 'A motorbike is loud. A clock is quiet.', ['I wrote one loud sound.', 'I wrote one quiet sound.'], 'em:motorbike,clock']
+    { id: 'write', name: 'Write your answer', vi: 'Xếp thành câu trả lời', write: [
+      ['Which body parts do we use to hear and to touch?', ['We hear with', 'our ears', 'and touch with', 'our skin.'], 'Ta nghe và sờ bằng bộ phận nào?', 'em:ear,hand'],
+      ['You cannot see, but you hold sandpaper. How do you know what it is?', ['I use touch.', 'My skin feels', 'that it is', 'rough.'], 'Không nhìn thấy, sao con biết đó là giấy nhám?'],
+      ['Write one loud sound and one quiet sound.', ['A motorbike', 'is loud,', 'but a clock', 'is quiet.'], 'Viết 1 âm thanh to và 1 âm thanh nhỏ.', 'em:motorbike,clock']
     ] }
   ]
 }
 ];
-const EMOJI = { tiger:'1f405',rabbit:'1f407',parrot:'1f99c',duck:'1f986',fish:'1f41f',snake:'1f40d',chicken:'1f413',penguin:'1f427',elephant:'1f418',frog:'1f438',ant:'1f41c',spider:'1f577',ladybird:'1f41e',butterfly:'1f98b',lizard:'1f98e',snail:'1f40c',worm:'1fab1',shark:'1f988',octopus:'1f419',whale:'1f40b',eagle:'1f985',bee:'1f41d',monkey:'1f412',flower:'1f33c',sunflower:'1f33b',tulip:'1f337',rose:'1f339',fern:'1f33f',pine:'1f332',herb:'1fab4',maple:'1f341',leaf:'1f343',ball:'26bd',car:'1f697',balloon:'1f388',girl:'1f467',eye:'1f441',ear:'1f442',nose:'1f443',tongue:'1f445',hand:'270b',ruler:'1f4cf',pizza:'1f355',music:'1f3b5',cake:'1f382',bell:'1f514',ice:'1f9ca',fire:'1f525',teddy:'1f9f8',phone:'260e',cactus:'1f335',plane:'2708',trumpet:'1f3ba',motorbike:'1f3cd',clock:'23f0',whisper:'1f92b',pin:'1f9f7',pineapple:'1f34d',wood:'1fab5',brick:'1f9f1',mirror:'1fa9e',spoon:'1f944',talk:'1f5e3',siren:'1f692',coffee:'2615',feather:'1fab6',lungs:'1fac1',megaphone:'1f4e2',point:'1f446',book:'1f4d6',icecream:'1f366',magnifier:'1f50d' };
+const EMOJI = { tiger:'1f405',rabbit:'1f407',parrot:'1f99c',duck:'1f986',fish:'1f41f',snake:'1f40d',chicken:'1f413',penguin:'1f427',elephant:'1f418',frog:'1f438',ant:'1f41c',spider:'1f577',ladybird:'1f41e',butterfly:'1f98b',lizard:'1f98e',snail:'1f40c',worm:'1fab1',shark:'1f988',octopus:'1f419',whale:'1f40b',eagle:'1f985',bee:'1f41d',monkey:'1f412',flower:'1f33c',sunflower:'1f33b',tulip:'1f337',rose:'1f339',fern:'1f33f',pine:'1f332',herb:'1fab4',maple:'1f341',leaf:'1f343',ball:'26bd',car:'1f697',balloon:'1f388',girl:'1f467',eye:'1f441',ear:'1f442',nose:'1f443',tongue:'1f445',hand:'270b',ruler:'1f4cf',pizza:'1f355',music:'1f3b5',cake:'1f382',bell:'1f514',ice:'1f9ca',fire:'1f525',teddy:'1f9f8',phone:'260e',cactus:'1f335',plane:'2708',trumpet:'1f3ba',motorbike:'1f3cd',clock:'23f0',whisper:'1f92b',pin:'1f9f7',pineapple:'1f34d',wood:'1fab5',brick:'1f9f1',mirror:'1fa9e',spoon:'1f944',talk:'1f5e3',siren:'1f692',coffee:'2615',feather:'1fab6',lungs:'1fac1',megaphone:'1f4e2',point:'1f446',book:'1f4d6',icecream:'1f366',magnifier:'1f50d',pencil:'270f',seedling:'1f331',dolphin:'1f42c',owl:'1f989',dog:'1f415',cat:'1f408',cow:'1f404',horse:'1f40e',trophy:'1f3c6',star:'2b50',hibiscus:'1f33a',rainbow:'1f308',lemon:'1f34b',soap:'1f9fc',drum:'1f941',abacus:'1f9ee',puzzle:'1f9e9',check:'2705',memo:'1f4dd',headphones:'1f3a7',abc:'1f524',picture:'1f5bc',basket:'1f9fa',numbers:'1f522',cards:'1f5c2',tree:'1f333',wave:'1f30a',bouquet:'1f490',question:'2753' };
 const FACES = {
   mia: { skin:'#f3cba6', hair:'#23202a', len:'long', eyes:'#6b3f1d', top:'#e8543a' },
   leo: { skin:'#fbdcc4', hair:'#e9bd4f', len:'short', eyes:'#2f7fd1', top:'#2f8f5b' },
@@ -261,3 +262,48 @@ const CLASH = [
   ['sense organ', 'hearing', 'touch', 'sight', 'smell', 'taste', 'blindfold'],
   ['hearing', 'loud', 'quiet'], ['touch', 'rough', 'smooth']
 ];
+
+/* Game hình ảnh, mỗi câu một hình (theo kiểu Science Sorters). groups: [đáp án, [[hình, tên], ...]] */
+const PICGAMES = [
+  { u: 'u2', id: 'living', name: 'Living or non-living?', vi: 'Có sống hay không?', d: 'Is it alive? Look at each picture.', icon: 'seedling', n: 12, q: 'Is this a living thing or a non-living thing?',
+    yes: { 'Living thing': 'It is a living thing.', 'Non-living thing': 'It is a non-living thing.' },
+    groups: [['Living thing', ['tiger', 'rabbit', 'parrot', 'fish', 'dog', 'spider', 'snail', 'butterfly', 'sunflower', ['tree', 'tree'], ['pine', 'pine tree']]], ['Non-living thing', [['ball', 'football'], 'car', 'balloon', 'book', 'clock', ['teddy', 'teddy bear'], ['phone', 'telephone'], 'spoon', 'trumpet', 'motorbike']]],
+    why: (n, g) => `${n}: ${g === 'Living thing' ? 'là sinh vật sống.' : 'không phải sinh vật sống.'}` },
+  { u: 'u2', id: 'legs', name: 'Count the legs', vi: 'Đếm số chân', d: 'How many legs does each animal have?', icon: 'spider', n: 12, q: 'How many legs does this animal have?',
+    yes: { 'No legs': 'It has no legs.', '2 legs': 'It has 2 legs.', '4 legs': 'It has 4 legs.', 'More than 4 legs': 'It has more than 4 legs.' },
+    groups: [['No legs', ['snail', 'worm', 'snake', 'fish', 'whale', 'shark']], ['2 legs', ['chicken', 'penguin', 'duck', 'owl', 'parrot']], ['4 legs', ['elephant', 'tiger', 'rabbit', 'lizard', 'frog', 'dog', 'cat', 'cow', 'horse']], ['More than 4 legs', ['spider', 'ant', 'bee', 'butterfly', 'ladybird']]],
+    why: (n, g) => `${n}: ${{ 'No legs': 'không có chân.', '2 legs': 'có 2 chân.', '4 legs': 'có 4 chân.', 'More than 4 legs': n === 'spider' ? 'có 8 chân.' : 'có 6 chân.' }[g]}` },
+  { u: 'u2', id: 'habitat', name: 'Where do I live?', vi: 'Con vật sống ở đâu?', d: 'Find the habitat of each animal.', icon: 'dolphin', n: 12, q: "What is this animal's habitat?",
+    yes: { 'In water': 'It lives in water.', 'On land or in the air': 'It lives on land or in the air.' },
+    groups: [['In water', ['whale', 'dolphin', 'shark', 'fish', 'octopus']], ['On land or in the air', ['rabbit', 'elephant', 'tiger', 'horse', 'cow', 'eagle', 'bee', 'butterfly', 'parrot']]],
+    why: (n, g) => `${n}: sống ${g === 'In water' ? 'dưới nước.' : 'trên cạn hoặc trên không.'}` },
+  { u: 'u2', id: 'flowers', name: 'Flower or no flower?', vi: 'Có hoa hay không có hoa?', d: 'Look at the plants. Can you see a flower?', icon: 'tulip', n: 8, q: 'Look at the plant. Which group is it in?',
+    yes: { 'With flowers': 'I can see a flower!', 'Without flowers': 'I cannot see a flower.' },
+    groups: [['With flowers', ['sunflower', 'tulip', 'rose', 'hibiscus']], ['Without flowers', ['fern', ['pine', 'pine tree'], ['herb', 'leafy plant'], 'seedling']]],
+    why: (n, g) => g === 'With flowers' ? 'Trong hình có hoa.' : 'Trong hình chỉ có lá, không có hoa.' },
+  { u: 'u3', id: 'loud', name: 'Loud or quiet?', vi: 'To hay nhỏ?', d: 'Look at the picture and think of the sound.', icon: 'megaphone', n: 10, q: 'Is this sound loud or quiet?',
+    yes: { Loud: 'It is loud!', Quiet: 'It is quiet.' },
+    groups: [['Loud', [['plane', 'plane taking off'], 'trumpet', 'motorbike', ['siren', 'fire engine siren'], 'drum', ['megaphone', 'megaphone']]], ['Quiet', [['whisper', 'whisper'], ['pin', 'pin dropping'], ['clock', 'clock ticking'], ['butterfly', 'butterfly flying'], ['leaf', 'leaf falling'], ['snail', 'snail moving']]]],
+    why: (n, g) => `${n}: âm thanh ${g === 'Loud' ? 'to (loud).' : 'nhỏ (quiet).'}` },
+  { u: 'u3', id: 'which', name: 'Which sense?', vi: 'Dùng giác quan nào?', d: 'Sight, hearing, smell, taste or touch?', icon: 'eye', n: 10, q: 'Which sense tells you this?',
+    yes: { Sight: 'I use my sight.', Hearing: 'I use my hearing.', Smell: 'I use my sense of smell.', Taste: 'I use my sense of taste.', Touch: 'I use my sense of touch.' },
+    groups: [['Sight', [['rainbow', 'The rainbow has seven colours.'], ['balloon', 'The balloon is red.']]], ['Hearing', [['bell', 'The bell is ringing.'], ['music', 'The song is slow.'], ['siren', 'The siren is loud.']]], ['Smell', [['rose', 'The rose has a nice scent.'], ['soap', 'The soap has a fresh scent.']]], ['Taste', [['lemon', 'The lemon is sour.'], ['icecream', 'The ice cream is sweet.']]], ['Touch', [['ice', 'The ice is cold.'], ['teddy', 'The teddy bear is soft.'], ['cactus', 'The cactus is sharp.']]]],
+    why: (n, g) => `${g} là ${{ Sight: 'thị giác, dùng mắt', Hearing: 'thính giác, dùng tai', Smell: 'khứu giác, dùng mũi', Taste: 'vị giác, dùng lưỡi', Touch: 'xúc giác, dùng da' }[g]}.` }
+];
+/* Đặc điểm của các bạn trong hình, dùng cho game Similar or different? */
+const TRAITS = {
+  mia: { 'hair colour': 'black', 'hair length': 'long', 'eye colour': 'brown' }, leo: { 'hair colour': 'blonde', 'hair length': 'short', 'eye colour': 'blue' },
+  zoe: { 'hair colour': 'black', 'hair length': 'long', 'eye colour': 'brown' }, ken: { 'hair colour': 'brown', 'hair length': 'short', 'eye colour': 'brown' },
+  ana: { 'hair colour': 'black', 'hair length': 'short', 'eye colour': 'green' }, ben: { 'hair colour': 'red', 'hair length': 'short', 'eye colour': 'green' }
+};
+/* Hình và lời giới thiệu trên ô của từng bài */
+const TILE = {
+  cards: ['book', 'Look at the picture. Say the word. Flip to check!'], name: ['picture', 'Look at the picture. Choose the word.'], pic: ['magnifier', 'Read the word. Choose its picture.'],
+  pmatch: ['puzzle', 'Match each word to its picture.'], mean: ['question', 'Look at the picture. Choose the meaning.'], match: ['pencil', 'Match each word to its meaning.'],
+  listen: ['headphones', 'Listen and choose the word.'], spell: ['abc', 'Look, listen and spell the word.'],
+  same: ['girl', 'Compare two children.'], finger: ['magnifier', 'Loop, whorl or arch?'], marks: ['abacus', 'Count and read tally marks.'],
+  mc: ['check', 'Choose one answer from four.'], tf: ['hand', 'Read the sentence. Is it true?'], face: ['girl', 'Describe the child in the picture.'], pair: ['eye', 'What is similar? What is different?'],
+  bank: ['pencil', 'Use the words in the box.'], sort: ['basket', 'Put each picture in the correct group.'], tally: ['numbers', 'Answer questions about a chart.'], write: ['memo', 'Put the words in order to make the answer.'],
+  cover: ['tiger', 'Sort by body, legs and habitat.'], plants: ['tree', 'Sort living things and plants.'], venn: ['duck', 'Which animals belong to both groups?'], odd: ['car', 'Find the one that does not belong.'],
+  sound: ['ear', 'Listen. What makes the sound?'], organ: ['nose', 'Put each organ with its sense.'], order: ['trumpet', 'Put the sounds in order.'], opp: ['ice', 'Rough and smooth, loud and quiet.']
+};
