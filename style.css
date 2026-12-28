@@ -259,3 +259,6 @@ button.slot{border:3px dashed var(--edge);background:var(--ct)}.slot.cur{border:
 .pairs .opt .wp+b{display:block;text-align:center;margin-top:6px}.pairs .ow:has(.wp) .opt{padding:12px 62px 12px 12px}
 @media(max-width:520px){.slot{width:36px;height:52px;font-size:28px}.wd{gap:4px}.key1{width:52px;height:52px;font-size:28px}.pairs .ow:has(.wp) .opt{padding:10px 8px 60px}.pairs .ow [data-w]{font-size:21px}}
 .viz.small{padding:8px;margin-bottom:0}.viz.small .wp{width:180px}.keys+.mean{margin-top:22px}
+/* tiến độ: màu đỏ */
+.prog{display:block;width:230px}.prog b{color:light-dark(#c22a20,#ff9d94);font-size:20px}.prog .bar{display:block;margin:4px 0 0}.prog .bar i{background:var(--coral)}
+.tile .tag{display:table;background:var(--coral);color:#fff;font-size:16px;padding:3px 12px;margin-top:6px}
