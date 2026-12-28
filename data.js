@@ -243,7 +243,7 @@ const UNITS = [
   ]
 }
 ];
-const EMOJI = { tiger:'1f405',rabbit:'1f407',parrot:'1f99c',duck:'1f986',fish:'1f41f',snake:'1f40d',chicken:'1f413',penguin:'1f427',elephant:'1f418',frog:'1f438',ant:'1f41c',spider:'1f577',ladybird:'1f41e',butterfly:'1f98b',lizard:'1f98e',snail:'1f40c',worm:'1fab1',shark:'1f988',octopus:'1f419',whale:'1f40b',eagle:'1f985',bee:'1f41d',monkey:'1f412',flower:'1f33c',sunflower:'1f33b',tulip:'1f337',rose:'1f339',fern:'1f33f',pine:'1f332',herb:'1fab4',maple:'1f341',leaf:'1f343',ball:'26bd',car:'1f697',balloon:'1f388',girl:'1f467',eye:'1f441',ear:'1f442',nose:'1f443',tongue:'1f445',hand:'270b',ruler:'1f4cf',pizza:'1f355',music:'1f3b5',cake:'1f382',bell:'1f514',ice:'1f9ca',fire:'1f525',teddy:'1f9f8',phone:'260e',cactus:'1f335',plane:'2708',trumpet:'1f3ba',motorbike:'1f3cd',clock:'23f0',whisper:'1f92b',pin:'1f9f7',pineapple:'1f34d',wood:'1fab5',brick:'1f9f1',mirror:'1fa9e',spoon:'1f944',talk:'1f5e3',siren:'1f692',coffee:'2615' };
+const EMOJI = { tiger:'1f405',rabbit:'1f407',parrot:'1f99c',duck:'1f986',fish:'1f41f',snake:'1f40d',chicken:'1f413',penguin:'1f427',elephant:'1f418',frog:'1f438',ant:'1f41c',spider:'1f577',ladybird:'1f41e',butterfly:'1f98b',lizard:'1f98e',snail:'1f40c',worm:'1fab1',shark:'1f988',octopus:'1f419',whale:'1f40b',eagle:'1f985',bee:'1f41d',monkey:'1f412',flower:'1f33c',sunflower:'1f33b',tulip:'1f337',rose:'1f339',fern:'1f33f',pine:'1f332',herb:'1fab4',maple:'1f341',leaf:'1f343',ball:'26bd',car:'1f697',balloon:'1f388',girl:'1f467',eye:'1f441',ear:'1f442',nose:'1f443',tongue:'1f445',hand:'270b',ruler:'1f4cf',pizza:'1f355',music:'1f3b5',cake:'1f382',bell:'1f514',ice:'1f9ca',fire:'1f525',teddy:'1f9f8',phone:'260e',cactus:'1f335',plane:'2708',trumpet:'1f3ba',motorbike:'1f3cd',clock:'23f0',whisper:'1f92b',pin:'1f9f7',pineapple:'1f34d',wood:'1fab5',brick:'1f9f1',mirror:'1fa9e',spoon:'1f944',talk:'1f5e3',siren:'1f692',coffee:'2615',feather:'1fab6',lungs:'1fac1',megaphone:'1f4e2',point:'1f446',book:'1f4d6',icecream:'1f366',magnifier:'1f50d' };
 const FACES = {
   mia: { skin:'#f3cba6', hair:'#23202a', len:'long', eyes:'#6b3f1d', top:'#e8543a' },
   leo: { skin:'#fbdcc4', hair:'#e9bd4f', len:'short', eyes:'#2f7fd1', top:'#2f8f5b' },
@@ -252,3 +252,12 @@ const FACES = {
   ana: { skin:'#c98d5f', hair:'#23202a', len:'bob', eyes:'#3f8f56', top:'#2b8fb8' },
   ben: { skin:'#fde2d0', hair:'#c9502a', len:'short', eyes:'#3f8f56', top:'#17324a', freckles:1 }
 };
+/* Những từ có hình dễ nhầm với nhau: không cho xuất hiện trong cùng một câu hỏi hình. */
+const CLASH = [
+  ['trait', 'similar', 'different', 'freckles', 'height', 'age', 'skin tone'],
+  ['living thing', 'fur', 'feathers', 'scales', 'habitat', 'in common', 'zookeeper', 'group'],
+  ['in common', 'feathers', 'group'], ['sort', 'group'],
+  ['sense', 'sense organ', 'hearing', 'touch', 'sight', 'smell', 'taste'],
+  ['sense organ', 'hearing', 'touch', 'sight', 'smell', 'taste', 'blindfold'],
+  ['hearing', 'loud', 'quiet'], ['touch', 'rough', 'smooth']
+];

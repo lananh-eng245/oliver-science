@@ -17,6 +17,8 @@ const ACTS = [];
 for (const u of UNITS) {
   const words = [
     { id: 'match', name: 'Match the words', vi: 'Nối từ với nghĩa', steps: () => { const w = shuffle(u.words); return [w.slice(0, 5), w.slice(5, 10)].map(x => ({ t: 'match', words: x })); } },
+    { id: 'pic', name: 'Choose the picture', vi: 'Chọn hình đúng nghĩa', steps: () => shuffle(u.words).map(w => step(u, 'pic', w)) },
+    { id: 'mean', name: 'Picture and meaning', vi: 'Nhìn hình, chọn nghĩa', steps: () => shuffle(u.words).map(w => step(u, 'mean', w)) },
     { id: 'listen', name: 'Listen and choose', vi: 'Nghe và chọn từ', steps: () => shuffle(u.words).map(w => step(u, 'listen', w)) },
     { id: 'spell', name: 'Spell the words', vi: 'Viết từ theo nghĩa', steps: () => shuffle(u.words).map(w => step(u, 'spell', w)) }
   ];
@@ -56,6 +58,53 @@ function face(n) {
   ${f.glasses ? '<g fill="#ffffff30" stroke="#1b2430" stroke-width="3"><circle cx="46" cy="65" r="12.5"/><circle cx="74" cy="65" r="12.5"/><path d="M58.5 64h3M33 62l-6-2M87 62l6-2"/></g>' : ''}
   ${f.freckles ? '<g fill="#a5552c">' + [[37, 76], [42, 79], [36, 82], [47, 76], [83, 76], [78, 79], [84, 82], [73, 76], [57, 70], [63, 70]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="1.7"/>`).join('') + '</g>' : ''}</svg>`;
 }
+/* Hình minh họa cho từng từ vựng */
+function wordPic(w) {
+  const at = (n, x, y, s) => `<image href="emoji/${n}.svg" x="${x}" y="${y}" width="${s}" height="${s}"/>`;
+  const put = (svg, x, y, wd, h) => svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${wd}" height="${h}" `).replace(/ role="img" aria-label="[^"]*"/, '');
+  const f = (n, x, y, wd) => put(face(n), x, y, wd, wd * 7 / 6);
+  const ln = (d, c = '#12293d', k = 5) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${k}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const waves = (x, y, c = '#c23f1d', n = 3) => Array(n).fill(0).map((_, i) => ln(`M${x + i * 13} ${y - 12 - i * 9}q${9 + i * 4} ${12 + i * 9} 0 ${24 + i * 18}`, c)).join('');
+  const ring = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}22" stroke="${c}" stroke-width="4"/>`;
+  const P = {
+    similar: () => f('mia', 8, 28, 88) + f('mia', 104, 28, 88),
+    different: () => f('mia', 8, 28, 88) + f('leo', 104, 28, 88),
+    fingerprint: () => put(print('whorl'), 48, 8, 104, 134),
+    identify: () => f('ana', 0, 58, 66) + f('ben', 134, 58, 66) + f('zoe', 64, 34, 72) + `<circle cx="100" cy="72" r="46" fill="#7fd0ff22" stroke="#12293d" stroke-width="7"/>` + ln('M133 106l26 30', '#c23f1d', 13),
+    tally: () => put(tallyMarks(10), 14, 42, 172, 62),
+    trait: () => f('leo', 46, 20, 108) + ln('M24 36H66', '#c23f1d') + ln('M176 78H130', '#c23f1d') + '<circle cx="20" cy="36" r="8" fill="#c23f1d"/><circle cx="180" cy="78" r="8" fill="#c23f1d"/>',
+    height: () => f('ken', 8, 22, 70) + `<rect x="24" y="102" width="38" height="42" fill="#6a4bc4"/>` + f('ana', 122, 74, 60) + `<rect x="86" y="8" width="24" height="136" rx="3" fill="#ffd23f" stroke="#12293d" stroke-width="3"/>` + Array(8).fill(0).map((_, i) => ln(`M88 ${22 + i * 15}h${i % 2 ? 8 : 14}`, '#12293d', 3)).join(''),
+    age: () => at('cake', 6, 30, 92) + '<text x="146" y="106" font-size="92" font-weight="800" text-anchor="middle" font-family="Baloo 2,Andika,sans-serif" fill="#c23f1d">8</text>',
+    freckles: () => put(face('ben').replace('viewBox="0 0 120 140"', 'viewBox="24 44 72 54"'), 4, 3, 192, 144),
+    'skin tone': () => ['#fde2d0', '#eec39a', '#c98d5f', '#8a5534', '#54301f'].map((c, i) => `<rect x="${6 + i * 38}" y="26" width="36" height="98" rx="16" fill="${c}" stroke="#12293d" stroke-width="2.5"/>`).join(''),
+    breathe: () => at('lungs', 46, 40, 108) + ln('M70 4v28m-9-10l9 10 9-10', '#2b8fb8') + ln('M130 32V4m-9 10l9-10 9 10', '#c23f1d'),
+    sort: () => [['#e8543a', 8], ['#2b8fb8', 72], ['#f2b632', 136]].map(([c, x], i) => { const g = (a, b) => i === 0 ? `<circle cx="${a + 9}" cy="${b + 9}" r="9" fill="${c}"/>` : i === 1 ? `<rect x="${a}" y="${b}" width="18" height="18" fill="${c}"/>` : `<path d="M${a + 9} ${b}l10 18H${a - 1}z" fill="${c}"/>`; return g(x + 7, 62) + g(x + 31, 62) + g(x + 19, 38) + `<path d="M${x} 82h56l-5 50h-46z" fill="#fff" stroke="#12293d" stroke-width="4" stroke-linejoin="round"/>` + g(x + 19, 98); }).join(''),
+    group: () => `<ellipse cx="100" cy="76" rx="96" ry="70" fill="#9bdc6a33" stroke="#2b7130" stroke-width="4" stroke-dasharray="10 9"/>` + f('leo', 24, 50, 54) + f('zoe', 122, 50, 54) + f('ana', 72, 24, 54) + f('ken', 73, 74, 54),
+    'Venn diagram': () => ring(72, 75, 62, '#2b7130') + ring(128, 75, 62, '#6040bd'),
+    'living thing': () => at('monkey', 6, 30, 90) + at('sunflower', 104, 30, 90),
+    'in common': () => at('duck', 4, 66, 74) + at('parrot', 122, 66, 74) + at('feather', 74, 4, 52) + ln('M72 34L42 60', '#2b7130') + ln('M128 34l30 26', '#2b7130'),
+    habitat: () => `<rect x="4" y="6" width="192" height="138" rx="16" fill="#bfe6fa"/><path d="M4 54q16-12 32 0t32 0 32 0 32 0 32 0 32 0V128a16 16 0 0 1-16 16H20a16 16 0 0 1-16-16z" fill="#2b8fb8"/>` + at('fish', 26, 74, 50) + at('octopus', 118, 70, 56) + ln('M92 142q-8-16 0-28t0-26', '#2b7130', 7),
+    fur: () => at('rabbit', 6, 12, 92) + `<circle cx="146" cy="88" r="46" fill="#b98a5e"/>` + Array(34).fill(0).map((_, i) => ln(`M${112 + (i * 23) % 66} ${54 + (i * 17) % 60}q5 7 2 13`, i % 2 ? '#7a5230' : '#e0b98c', 3.5)).join(''),
+    feathers: () => at('feather', 8, 22, 104) + at('parrot', 108, 44, 86),
+    scales: () => { let p = ''; for (let r = 5; r >= 0; r--) for (let c = -1; c < 6; c++) p += `<circle cx="${c * 24 + (r % 2 ? 12 : 0) + 92}" cy="${r * 19 + 22}" r="14" fill="${(r + c) % 2 ? '#3aa0a8' : '#57bfc0'}" stroke="#12594f" stroke-width="2.5"/>`; return `<clipPath id="sc${++clip}"><circle cx="140" cy="76" r="52"/></clipPath>` + at('fish', 2, 36, 80) + `<g clip-path="url(#sc${clip})">${p}</g><circle cx="140" cy="76" r="52" fill="none" stroke="#12293d" stroke-width="4"/>`; },
+    zookeeper: () => f('ken', 0, 32, 96) + '<path d="M20 58c0-34 56-34 56 0z" fill="#2b7130"/><path d="M14 58h74" stroke="#1d4f22" stroke-width="7" stroke-linecap="round"/>' + at('elephant', 92, 40, 102),
+    hearing: () => at('ear', 22, 22, 104) + `<g transform="matrix(-1 0 0 1 300 0)">${waves(118, 74, '#6040bd')}</g>`,
+    touch: () => at('ice', 62, 74, 72) + `<g transform="rotate(180 98 42)">${at('point', 62, 2, 76)}</g>`,
+    loud: () => at('megaphone', 6, 24, 104) + waves(122, 72) + waves(161, 72, '#c23f1d', 1).replace('q9 12 0 24', 'q22 42 0 84').replace('M161 60', 'M163 30'),
+    quiet: () => at('whisper', 40, 15, 120),
+    sense: () => at('eye', 10, 8, 52) + at('ear', 74, 8, 52) + at('nose', 138, 8, 52) + at('tongue', 38, 82, 54) + at('hand', 108, 82, 54),
+    'sense organ': () => f('ana', 46, 18, 108) + [['M12 72H60', 12, 72], ['M188 60H128', 188, 60], ['M188 104H106', 188, 104]].map(([d, x, y]) => ln(d, '#6040bd', 4) + `<circle cx="${x}" cy="${y}" r="7" fill="#6040bd"/>`).join(''),
+    sight: () => at('eye', 4, 34, 84) + ln('M92 62L116 48M92 88l24 14', '#6040bd') + at('book', 120, 40, 72),
+    smell: () => at('nose', 8, 28, 88) + at('rose', 112, 44, 78) + ln('M104 60q-8-10 2-20t0-22', '#6040bd'),
+    taste: () => at('tongue', 6, 44, 92) + at('icecream', 106, 28, 90),
+    rough: () => `<path d="M8 138V70l12-22 12 16 10-28 14 30 12-20 12 24 14-34 12 28 14-18 10 22 14-30 12 26 12-20 14 30 12-16 8 12v68z" fill="#a8714a" stroke="#5d3a22" stroke-width="4" stroke-linejoin="round"/>` + [[36, 96], [70, 112], [104, 92], [136, 116], [168, 98], [54, 126], [120, 128]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#5d3a22"/>`).join(''),
+    smooth: () => `<rect x="8" y="62" width="184" height="76" rx="10" fill="#8fd3f0" stroke="#1d4f6e" stroke-width="4"/>` + ln('M30 82h84', '#fff', 7) + ln('M30 98h40', '#fff', 7) + ln('M156 18v32M140 34h32M146 24l20 20M166 24l-20 20', '#f2b632', 4),
+    blindfold: () => f('leo', 40, 8, 120) + '<path d="M66 60q34-8 68 0v22q-34 8-68 0z" fill="#6040bd"/><path d="M134 68l26-8-6 14 8 12-28-8z" fill="#4b2fa0"/>'
+  };
+  return `<svg class="wp" viewBox="0 0 200 150" aria-hidden="true">${P[w]()}</svg>`;
+}
+/* 3 từ khác để làm đáp án sai, bỏ những từ có hình dễ nhầm */
+const others = (u, w) => { const bad = new Set(CLASH.flatMap(c => c[0] === w ? c : c.includes(w) ? [c[0]] : [])); return shuffle(u.words.filter(x => x[0] !== w && !bad.has(x[0]))).slice(0, 3); };
 let clip = 0;
 function print(kind) {
   const id = 'fp' + (++clip); let p = '';
@@ -84,7 +133,7 @@ function bigPrint() {
 function tallyMarks(n) {
   let p = '', x = 4;
   for (let i = 0; i < n; i++) { if (i % 5 === 4) { p += `<path d="M${x - 40} 30L${x - 2} 6"/>`; x += 14; } else { p += `<path d="M${x} 4v28"/>`; x += 10; } }
-  return `<svg viewBox="0 0 ${x + 2} 36" width="${x + 2}" height="36" fill="none" stroke-width="3" stroke-linecap="round" role="img" aria-label="tally marks">${p}</svg>`;
+  return `<svg viewBox="0 0 ${x + 2} 36" width="${x + 2}" height="36" fill="none" stroke="#12293d" stroke-width="3" stroke-linecap="round" role="img" aria-label="tally marks">${p}</svg>`;
 }
 function viz(s) {
   if (!s) return '';
@@ -155,6 +204,14 @@ const T = {
     const o = shuffle(s.u.words.filter(w => w !== s.w)).slice(0, 3).map(w => w[0]);
     const c = choice(q(s, 'Listen. Which word do you hear?', `<div class="viz"><button type="button" class="big" data-say="${esc(s.w[0])}">${SPEAK}Play the word</button></div>`), shuffle([s.w[0], ...o]), s.w[0], `${s.w[0]}: ${s.w[2]}`, x);
     c.shown = () => speak(s.w[0]); return c;
+  },
+  pic(s, x) {
+    const o = shuffle([s.w, ...others(s.u, s.w[0])]), e = q(s, `Which picture shows "${esc(s.w[0])}"?`, `<p style="margin-bottom:12px"><button type="button" class="say" data-say="${esc(s.w[0])}" aria-label="Listen: ${esc(s.w[0])}">${SPEAK}</button></p>`);
+    return choice(e, o.map(w => w[0]), s.w[0], '', x, o.map((w, i) => `<span class="sr">Picture ${i + 1}</span>${wordPic(w[0])}`), `<b>${esc(s.w[0])}</b>${esc(s.w[1])}${vi(s.w[2])}`);
+  },
+  mean(s, x) {
+    const o = shuffle([s.w, ...others(s.u, s.w[0])]), e = q(s, 'Look at the picture. Choose the correct meaning.', `<div class="viz one"><div>${wordPic(s.w[0])}<b>${esc(s.w[0])}</b></div></div>`);
+    return choice(e, o.map(w => w[1]), s.w[1], `${s.w[0]}: ${s.w[2]}`, x);
   },
   spell(s, x) {
     const w = s.w[0], hint = w.split(' ').map(p => p[0] + ' _'.repeat(p.length - 1)).join('   ');
@@ -250,13 +307,13 @@ const T = {
   }
 };
 function marks(e, n, m, more = '') { feedback(e, n === m, `<b>${n === m ? 'All correct!' : `${n} of ${m} correct`}</b>${more}`); }
-function choice(e, opts, right, why, x) {
-  const box = el(`<div class="opts">${opts.map(o => `<button type="button" class="opt">${esc(o)}</button>`).join('')}</div>`); e.append(box);
+function choice(e, opts, right, why, x, html, after) {
+  const box = el(`<div class="opts ${html ? 'pics' : ''}">${opts.map((o, i) => `<button type="button" class="opt">${html ? html[i] : esc(o)}</button>`).join('')}</div>`); e.append(box);
   let got = null; const bs = $$('.opt', box);
   bs.forEach((b, i) => b.onclick = () => { got = opts[i]; bs.forEach(k => k.classList.toggle('sel', k === b)); x.exam ? x.change() : x.finish(); });
   return { el: e, auto: 1, max: 1, score: () => got === right ? 1 : 0, ready: () => got !== null, grade() {
     bs.forEach((b, i) => { b.disabled = true; b.classList.remove('sel'); if (opts[i] === right) b.classList.add('ok'); else if (opts[i] === got) b.classList.add('no'); });
-    feedback(e, got === right, `<b>${got === right ? 'Correct!' : 'Answer: ' + esc(right)}</b>${vi(why)}`);
+    feedback(e, got === right, `<b>${got === right ? 'Correct!' : after ? 'Look at the picture with the tick.' : 'Answer: ' + esc(right)}</b>${after || ''}${vi(why)}`);
   } };
 }
 const note = (s, c) => { if (!s.key) return; if (c.score() < c.max) S.wrong[s.key] = 1; else delete S.wrong[s.key]; };
@@ -312,8 +369,8 @@ function words(u) {
   const draw = () => {
     const w = u.words[k];
     app.innerHTML = `<div class="${u.id}"><div class="pagehead"><div class="wrap"><h1>Words for Unit ${u.no}</h1><nav class="tabs" aria-label="Units" style="margin-bottom:0">${UNITS.map(o => `<button type="button" data-u="${o.id}" aria-pressed="${o === u}">${o.no}</button>`).join('')}</nav></div></div><div class="wrap"><div class="tabs"><button type="button" data-v="0" aria-pressed="${!cards}">Word list</button><button type="button" data-v="1" aria-pressed="${cards}">Flashcards</button></div>${cards
-      ? `<div class="narrow" style="width:100%;margin-bottom:40px"><button type="button" class="card" id="card">${flip ? `<span>${esc(w[1])}</span><b lang="vi">${esc(w[2])}</b><span><em>${esc(w[3])}</em></span>` : `<h2>${esc(w[0])}</h2><span class="vi">Chạm để xem nghĩa</span>`}</button><div class="row" style="justify-content:space-between;align-items:center"><button type="button" class="btn line" id="prev">Back</button><span>${k + 1} of ${u.words.length}</span><button type="button" class="btn" id="nx">Next</button></div></div>`
-      : `${vi('Từ có nhãn Key word là từ khóa trong slide của cô.')}<ul class="words" style="margin-top:12px">${u.words.map(w => `<li><div class="w"><h3>${esc(w[0])}</h3>${w[4] ? '<span class="key">Key word</span>' : ''}<button type="button" class="say" data-say="${esc(w[0])}" aria-label="Listen: ${esc(w[0])}">${SPEAK}</button></div><p>${esc(w[1])}</p><b class="vi" lang="vi">${esc(w[2])}</b><i>${esc(w[3])}</i></li>`).join('')}</ul>`}<div class="row" style="margin-bottom:40px"><a class="btn" href="#${u.id}-match">Practise these words</a></div></div></div>`;
+      ? `<div class="narrow" style="width:100%;margin-bottom:40px"><button type="button" class="card" id="card">${flip ? `<span>${esc(w[1])}</span><b lang="vi">${esc(w[2])}</b><span><em>${esc(w[3])}</em></span>` : `${wordPic(w[0])}<h2>${esc(w[0])}</h2><span class="vi">Chạm để xem nghĩa</span>`}</button><div class="row" style="justify-content:space-between;align-items:center"><button type="button" class="btn line" id="prev">Back</button><span>${k + 1} of ${u.words.length}</span><button type="button" class="btn" id="nx">Next</button></div></div>`
+      : `${vi('Từ có nhãn Key word là từ khóa trong slide của cô.')}<ul class="words" style="margin-top:12px">${u.words.map(w => `<li>${wordPic(w[0])}<div class="w"><h3>${esc(w[0])}</h3>${w[4] ? '<span class="key">Key word</span>' : ''}<button type="button" class="say" data-say="${esc(w[0])}" aria-label="Listen: ${esc(w[0])}">${SPEAK}</button></div><p>${esc(w[1])}</p><b class="vi" lang="vi">${esc(w[2])}</b><i>${esc(w[3])}</i></li>`).join('')}</ul>`}<div class="row" style="margin-bottom:40px"><a class="btn" href="#${u.id}-match">Practise these words</a></div></div></div>`;
     $$('[data-u]').forEach(b => b.onclick = () => location.hash = b.dataset.u + '-words');
     $$('[data-v]').forEach(b => b.onclick = () => { cards = b.dataset.v === '1'; k = 0; flip = false; draw(); });
     if (cards) {
