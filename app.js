@@ -13,6 +13,8 @@ const vi = s => s ? `<p class="vi" lang="vi">${esc(s)}</p>` : '';
 const KEY = 'oliver-science-v1';
 let S = { best: {}, wrong: {}, vi: true, test: null, stars: 0 };
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+S.tests ||= {}; S.seen ||= {};
+if (S.test) { S.tests[1] ??= [S.test, 30]; S.test = null; } // điểm đề cũ
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- danh sách hoạt động ---------- */
@@ -77,7 +79,7 @@ function pmSets(u) {
 function step(u, t, w) { return { t, u, w, key: `${u.id}-${t}-${w[0].replace(/ /g, '_')}` }; }
 function stepsOf(a) {
   const out = [];
-  for (const t of ['mc', 'tf', 'face', 'bank', 'sort', 'order', 'write'])
+  for (const t of ['mc', 'tf', 'face', 'bank', 'sort', 'order', 'write', 'fix', 'read'])
     (a[t] || []).forEach((d, i) => out.push({ t, d, u: a.u, key: `${a.key}-${t}-${i}` }));
   return out;
 }
@@ -181,7 +183,7 @@ function viz(s) {
 /* Giọng đọc thu sẵn (voice/*.mp3, mục lục trong voice.js). Câu nào chưa có thì dùng giọng của máy. */
 const vkey = t => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const packs = {}; let turn = 0, src = null;
-const pack = n => packs[n] ||= fetch(`voice/${n}.mp3`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(e => { delete packs[n]; throw e; });
+const pack = n => packs[n] ||= fetch(`voice/${VOICE_V}-${n}.mp3`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(e => { delete packs[n]; throw e; });
 const audio = () => { AC ||= new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); return AC; };
 function hush() { turn++; if (src) { src.onended = null; src.stop(); src = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); $$('.say.on,.big.on').forEach(b => b.classList.remove('on')); }
 async function speak(t, btn) {
@@ -288,14 +290,27 @@ const T = {
     } };
   },
   face(s, x) {
-    const [n, rows] = s.d, got = rows.map(() => null), nm = n[0].toUpperCase() + n.slice(1);
-    const e = q(s, `Look at ${nm}. Choose the correct words.`, `<div class="viz">${face(n)}</div><ul class="list">${rows.map((r, i) => `<li>${esc(r[0])}<span class="pick">${r[1].map(o => `<span class="tw"><button type="button" class="pk" data-r="${i}">${o}</button>${say(o)}</span>`).join('')}</span>${esc(r[3] || '')}</li>`).join('')}</ul>`);
+    // dùng chung cho tả người và đọc đoạn văn: mỗi dòng chọn một từ
+    const rd = s.t === 'read', [n, rows] = rd ? ['', s.d.rows] : s.d, got = rows.map(() => null);
+    const e = q(s, rd ? 'Read. Then choose the correct words.' : `Look at ${n[0].toUpperCase() + n.slice(1)}. Choose the correct words.`, `${rd ? `${viz(s.d.pic)}<div class="text"><h3>${esc(s.d.title)} ${say(s.d.text)}</h3><p>${esc(s.d.text)}</p></div>` : `<div class="viz">${face(n)}</div>`}<ul class="list">${rows.map((r, i) => `<li>${esc(r[0])}<span class="pick">${r[1].map(o => `<span class="tw"><button type="button" class="pk" data-r="${i}">${o}</button>${say(o)}</span>`).join('')}</span>${esc(r[3] || '')}</li>`).join('')}</ul>`);
     $$('.pk', e).forEach(b => b.onclick = () => { got[b.dataset.r] = b.textContent; $$(`[data-r="${b.dataset.r}"]`, e).forEach(o => o.classList.toggle('sel', o === b)); x.change(); });
     const score = () => rows.filter((r, i) => got[i] === r[2]).length;
     return { el: e, max: rows.length, score, ready: () => got.every(Boolean), grade() {
       $$('.list li', e).forEach((l, i) => { const [a, , ok, z] = rows[i]; l.insertAdjacentHTML('beforeend', ' ' + say(`${a} ${ok}${z ? ' ' + z : '.'}`, 'full')); });
       $$('.pk', e).forEach(b => { const r = rows[b.dataset.r]; b.disabled = true; const sel = b.classList.contains('sel'); b.classList.remove('sel'); if (b.textContent === r[2]) b.classList.add('ok'); else if (sel) b.classList.add('no'); });
       marks(e, score(), rows.length);
+    } };
+  },
+  read(s, x) { return T.face(s, x); },
+  /* một từ trong phần sau của câu bị sai, chạm vào từ đó */
+  fix(s, x) {
+    const [a, b, bad, good, why, pic] = s.d, W = b.split(' '), bare = t => t.replace(/[.,!?]/g, ''), right = W.findIndex(t => bare(t) === bad); let got = -1;
+    const e = q(s, 'One word is wrong. Tap it.', `${vi('Phần in đậm là đúng. Trong các ô còn lại có một từ sai.')}${viz(pic)}<div class="fixs"><b>${esc(a)}</b>${W.map(t => `<button type="button" class="tok">${esc(t)}</button>`).join('')}${say(a + ' ' + b)}</div>`), B = $$('.tok', e);
+    B.forEach((k, i) => k.onclick = () => { got = i; B.forEach(o => o.classList.toggle('sel', o === k)); x.exam ? x.change() : x.finish(); });
+    const full = a + ' ' + W.map((t, i) => i === right ? t.replace(bad, good) : t).join(' ');
+    return { el: e, auto: 1, max: 1, score: () => got === right ? 1 : 0, ready: () => got >= 0, grade() {
+      B.forEach((k, i) => { k.disabled = true; k.classList.remove('sel'); if (i === right) k.classList.add('ok'); else if (i === got) k.classList.add('no'); });
+      feedback(e, got === right, `<b>${got === right ? 'Yes!' : 'Look again.'} ${esc(bad)} ➜ ${esc(good)}</b><p class="ex">${esc(full)} ${say(full)}</p>${vi(why)}`); if (!x.exam) setTimeout(() => e.isConnected && speak(full), 450);
     } };
   },
   bank(s, x) {
@@ -438,7 +453,7 @@ const GROUPS = [['Words', 'Từ vựng'], ['Picture games', 'Trò chơi hình �
 const tile = (href, icon, name, v, d, b) => `<li><a class="tile" href="#${href}"><span class="ic">${img(icon)}</span><span><b>${esc(name)}</b><span class="d">${esc(d)}</span><span class="vi">${esc(v)}</span>${b != null ? `<span class="tag">Best: ${b}%</span>` : ''}</span></a></li>`;
 const actTile = a => { const [ic, d] = TILE[a.id] || []; return tile(a.key, a.icon || ic, a.name, a.vi, a.d || d, S.best[a.key]); };
 const unitBand = u => {
-  const all = ACTS.filter(a => a.u === u), done = all.filter(a => S.best[a.key] != null).length;
+  const all = ACTS.filter(a => a.u === u && !a.hidden), done = all.filter(a => S.best[a.key] != null).length;
   return `<section class="unit ${u.id}" id="unit-${u.id}"><div class="wrap"><div class="head"><div><h2>Unit ${u.no}: ${esc(u.title)}</h2><p class="vi">${esc(u.vi)}</p></div><div class="row"><span class="prog"><b>${done} of ${all.length} games played</b><span class="bar" aria-hidden="true"><i style="width:${done / all.length * 100}%"></i></span></span><a class="btn" href="#${u.id}-learn">Read the lesson</a><a class="btn line" href="#${u.id}-words">Word list</a></div></div>${GROUPS.map(([n, v], g) => `<h3>${n} <span class="vi">${v}</span></h3><ul class="tiles">${g === 0 ? tile(u.id + '-cards', TILE.cards[0], 'Keyword cards', 'Thẻ từ vựng', TILE.cards[1]) : ''}${all.filter(a => a.g === g).map(actTile).join('')}</ul>`).join('')}</div></section>`;
 };
 const SCENE = [['owl', 38, 28, 34, 'bob'], ['magnifier', 70, 14, 20], ['dog', 5, 60, 23], ['sunflower', 30, 65, 20], ['butterfly', 75, 43, 19, 'bob'], ['fish', 54, 72, 20], ['ear', 80, 70, 15], ['bell', 9, 36, 14]];
@@ -446,7 +461,7 @@ const SCENE = [['owl', 38, 28, 34, 'bob'], ['magnifier', 70, 14, 20], ['dog', 5,
 function home() {
   const w = nWrong();
   app.innerHTML = `<section class="hero"><div class="wrap"><div><h1>Get ready for the Science test!</h1><p>Look at the pictures, learn the words and play the games. Every right answer gives you a star.</p>${vi('Mỗi câu đúng được một ngôi sao. Bắt đầu với Keyword cards, rồi chơi các game hình ảnh, cuối cùng là đề thi thử.')}<div class="pills">${UNITS.map(u => `<a href="#${u.id}">Unit ${u.no} · ${esc(u.title)}</a>`).join('')}</div></div><div class="scene" aria-hidden="true"><div class="bubble">Scientists <u>group</u> living things to make them easier to study!</div>${SCENE.map(([k, l, t, z, c]) => `<img src="emoji/${k}.svg" alt="" class="${c || ''}" style="left:${l}%;top:${t}%;width:${z}%">`).join('')}</div></div></section>
-  <section class="unit all"><div class="wrap"><h2>All three units</h2><ul class="tiles">${tile('quiz', 'trophy', 'Big picture quiz', 'Đố vui bằng hình', '15 picture questions from all units.')}${tile('test', 'memo', 'Mock test', 'Đề thi thử', S.test ? `30 marks. Best score: ${S.test}.` : '30 marks. A new test every time.')}${tile('mistakes', 'pencil', 'Fix my mistakes', 'Ôn câu sai', w ? `${w} ${w === 1 ? 'question' : 'questions'} to try again.` : 'Nothing to fix yet.')}</ul></div></section>${UNITS.map(unitBand).join('')}`;
+  <section class="unit all"><div class="wrap"><h2>All three units</h2><ul class="tiles">${tile('quiz', 'trophy', 'Big picture quiz', 'Đố vui bằng hình', '15 picture questions from all units.')}${tile('test', 'memo', 'Mock tests', 'Đề thi thử', `${TESTS.length} tests to try. ${Object.keys(S.tests).length} done.`)}${tile('mistakes', 'pencil', 'Fix my mistakes', 'Ôn câu sai', w ? `${w} ${w === 1 ? 'question' : 'questions'} to try again.` : 'Nothing to fix yet.')}</ul></div></section>${UNITS.map(unitBand).join('')}`;
 }
 function quiz() {
   const st = UNITS.flatMap(u => { const w = shuffle(u.words); return [step(u, 'name', w[0]), step(u, 'name', w[1]), step(u, 'pic', w[2]), step(u, 'pic', w[3]), shuffle(ACTS.filter(a => a.u === u && a.gen))[0].steps()[0]]; });
@@ -484,40 +499,75 @@ function mistakes() {
   if (!keys.length) { app.innerHTML = `<div class="narrow result"><h1>No mistakes to fix</h1><p>Questions you get wrong are kept here so you can try them again.</p>${vi('Câu làm sai sẽ được lưu ở đây để ôn lại.')}<div class="row"><a class="btn" href="#home">Go to the units</a></div></div>`; return; }
   play('Fix my mistakes', 'Ôn lại câu sai', null, keys.map(k => INDEX[k]), 'home', (g, m) => result(g, m, null, mistakes, 'home'));
 }
-function test() {
-  const all = t => ACTS.filter(a => a[t]), pool = (t, u) => ACTS.filter(a => a.u === u && a[t]).flatMap(a => stepsOf(a).filter(s => s.t === t));
-  const take = (t, n) => UNITS.flatMap(u => shuffle(pool(t, u).filter(s => !String(s.d[4] || '').startsWith('sound'))).slice(0, n));
-  const bank = shuffle(UNITS.flatMap(u => pool('bank', u)))[0], sorts = shuffle(UNITS.flatMap(u => pool('sort', u)).filter(s => s.d.items.length >= 5))[0];
-  const cut = (s, f) => ({ ...s, key: null, d: f(s.d) });
-  // 9 + 6 + 4 + 5 + 2 + 4 = 30 điểm
-  const spells = shuffle(UNITS).slice(0, 2).map(u => ({ ...step(u, 'spell', shuffle(u.words.filter(w => w[4]))[0]), n: 2 }));
-  const parts = [
-    ['Part A. Choose the correct answer', 'Mỗi câu 1 điểm', take('mc', 3)],
-    ['Part B. True or false', 'Mỗi câu 1 điểm', take('tf', 2)],
-    ['Part C. Complete the sentences', '4 điểm', [cut(bank, d => { const s = shuffle(d.s); return { s: s.slice(0, 4), extra: [s[4][1]] }; })]],
-    ['Part D. Sort into groups', '5 điểm', [cut(sorts, d => ({ ...d, items: shuffle(d.items).slice(0, 5) }))]],
-    ['Part E. Fill in the missing letters', 'Mỗi từ 1 điểm', spells],
-    ['Part F. Build the answer', 'Mỗi câu 2 điểm', shuffle(UNITS).slice(0, 2).map(u => shuffle(pool('write', u))[0])]
-  ];
-  app.innerHTML = `<div class="paper"><div class="narrow"><h1 style="font-size:44px;margin-top:28px">Mock test</h1><p>30 marks. Read every question carefully. You see the answers at the end.</p>${vi('Đáp án chỉ hiện sau khi nộp bài.')}<div id="parts"></div></div><div class="score"><div class="narrow"><span id="st" role="status"></span><button type="button" class="btn sun" id="hand">Hand in</button></div></div></div>`;
+/* Các phần của đề. Mỗi hàm trả về danh sách câu; một câu có thể nhiều điểm (điểm = c.max). */
+const PART = {
+  mc: ['Choose the correct answer', 'Mỗi câu 1 điểm'], tf: ['True or false', 'Mỗi câu 1 điểm'], bank: ['Complete the sentences', 'Mỗi chỗ trống 1 điểm'], sort: ['Sort into groups', 'Mỗi hình đúng 1 điểm'],
+  venn: ['Venn diagram', 'Mỗi hình đúng 1 điểm'], spell: ['Fill in the missing letters', 'Mỗi từ 1 điểm'], whole: ['Spell the whole word', 'Mỗi từ 1 điểm'], write: ['Build the answer', 'Mỗi câu 2 điểm'],
+  name: ['Name the picture', 'Mỗi câu 1 điểm'], pic: ['Choose the picture', 'Mỗi câu 1 điểm'], mean: ['Picture and meaning', 'Mỗi câu 1 điểm'], game: ['Look and answer', 'Mỗi câu 1 điểm'], face: ['Describe the child', 'Mỗi từ đúng 1 điểm'],
+  tally: ['Read the tally chart', 'Mỗi câu 1 điểm'], odd: ['Odd one out', 'Mỗi câu 1 điểm'], listen: ['Listen and choose', 'Mỗi câu 1 điểm'], sound: ['Guess the sound', 'Mỗi câu 1 điểm'],
+  order: ['Quietest to loudest', 'Mỗi vị trí đúng 1 điểm'], fix: ['Find the mistake', 'Mỗi câu 1 điểm'], read: ['Read and answer', 'Mỗi dòng 1 điểm']
+};
+/* cấu trúc đề bất ngờ: luôn 30 điểm */
+function mixParts() {
+  const [a, b, c] = shuffle([['bank', 4], ['read', 4], ['face', 4], ['venn', 4], ['order', 4]]), e = shuffle(['name', 'pic', 'mean', 'listen', 'game', 'tf']), f = shuffle(['fix', 'odd', 'tally', 'sound']);
+  return [['mc', 6], [e[0], 4], a, [e[1], 3], b, [f[0], 3], ['spell', 2], ['write', 2]];
+}
+function pickTest(t) {
+  const us = UNITS.filter(u => !t.units || t.units.includes(u.id)), used = new Set();
+  const id = s => s.key || JSON.stringify(s.d), txt = s => s.t === 'mc' && !/belong|fingerprint|Listen/.test(s.d[0]) ? s.d[0] : id(s);
+  // lấy đều các unit; câu ít gặp nhất ra trước
+  const take = (n, of) => {
+    const by = shuffle(us).map(u => shuffle(of(u)).sort((a, b) => (S.seen[id(a)] || 0) - (S.seen[id(b)] || 0))), out = [];
+    while (out.length < n && by.some(l => l.length)) for (const l of by) { let s; while (out.length < n && (s = l.shift())) if (!used.has(txt(s)) && !used.has(id(s))) { used.add(txt(s)).add(id(s)); out.push(s); break; } }
+    return out;
+  };
+  const pool = (k, f = () => true) => u => ACTS.filter(a => a.u === u && a[k] && f(a)).flatMap(a => stepsOf(a).filter(s => s.t === k));
+  const special = s => /^sound/.test(s.d[4] || '') || /belong/.test(s.d[0]) || /^tally/.test(s.d[4] || '');
+  const word = (k, n) => take(n, u => u.words.map(w => step(u, k, w)));
+  const cut = (s, d) => ({ ...s, d });
+  const spell = (n, m) => take(n, u => u.words.filter(w => w[4] || t.units).map(w => step(u, 'spell', w))).map(s => ({ ...s, n: m }));
+  const sorts = (n, venn) => take(n, u => pool('sort')(u).filter(s => !s.d.venn === !venn && s.d.items.length >= (venn ? 4 : 5)));
+  const make = {
+    mc: n => take(n, u => pool('mc')(u).filter(s => !special(s))), tf: n => take(n, pool('tf')), fix: n => take(n, pool('fix')), write: n => take(n, pool('write')),
+    bank: () => take(1, pool('bank')).map(s => { const r = shuffle(s.d.s); return cut(s, { s: r.slice(0, 4), extra: [r[4][1]] }); }),
+    sort: n => sorts(n / 5).map(s => cut(s, { ...s.d, items: shuffle(s.d.items).slice(0, 5) })), venn: () => sorts(1, 1).map(s => cut(s, { ...s.d, items: s.d.items.length > 4 ? shuffle(s.d.items.filter(i => i[2] !== 1)).slice(0, 3).concat(s.d.items.filter(i => i[2] === 1).slice(0, 1)) : s.d.items })),
+    spell: n => spell(n, 2), whole: n => spell(n), name: n => word('name', n), pic: n => word('pic', n), mean: n => word('mean', n), listen: n => word('listen', n),
+    game: n => shuffle(ACTS.filter(a => us.includes(a.u) && a.gen)).slice(0, n).map(a => a.steps()[0]), face: () => take(1, pool('face')), read: n => take(n / 4, pool('read')),
+    tally: n => take(n, u => pool('mc')(u).filter(s => /^tally/.test(s.d[4] || ''))), odd: n => take(n, u => pool('mc')(u).filter(s => /belong/.test(s.d[0]))), sound: n => take(n, u => pool('mc')(u).filter(s => /^sound/.test(s.d[4] || ''))),
+    order: () => take(1, u => pool('order')(u).filter(s => s.d.items.length === 4))
+  };
+  const out = (t.parts || mixParts()).map(([k, n], i) => [`Part ${'ABCDEFGHIJ'[i]}. ${PART[k][0]}`, PART[k][1], make[k](n)]);
+  out.forEach(p => p[2].forEach(s => S.seen[id(s)] = (S.seen[id(s)] || 0) + 1)); save();
+  return out;
+}
+function tests() {
+  const best = t => S.tests[t.id] ? `<span class="tag">Best: ${S.tests[t.id][0]} / ${S.tests[t.id][1]}</span>` : '';
+  const card = t => `<li><a class="tile" href="#test-${t.id}"><span class="ic">${img(t.icon)}</span><span><b>${esc(t.name)}</b><span class="d">${t.parts ? esc(t.parts.slice(0, 3).map(p => PART[p[0]][0]).join(', ')) + ' and more.' : 'A new mix every time.'}</span><span class="vi">${esc(t.vi)}</span>${best(t)}</span></a></li>`;
+  const group = (h, v, l) => `<h3>${h} <span class="vi">${v}</span></h3><ul class="tiles">${l.map(card).join('')}</ul>`;
+  app.innerHTML = `<section class="unit all"><div class="wrap"><h2>Mock tests</h2>${vi('Mỗi đề có cấu trúc riêng. Làm lại một đề thì câu hỏi sẽ đổi, câu chưa gặp ra trước.')}${group('All units, 30 marks', 'Cả 3 unit', TESTS.filter(t => !t.units))}${group('One unit, 20 marks', 'Từng unit', TESTS.filter(t => t.units))}</div></section>`;
+}
+function test(t) {
+  const parts = pickTest(t); let total = 0;
+  app.innerHTML = `<div class="paper"><div class="narrow"><a class="back" href="#test">All tests</a><h1>${esc(t.name)}</h1><p id="intro"></p>${vi('Đáp án chỉ hiện sau khi nộp bài.')}<div id="parts"></div></div><div class="score"><div class="narrow"><span id="st" role="status"></span><button type="button" class="btn sun" id="hand">Hand in</button></div></div></div>`;
   const cs = []; let done = false, asked = false;
   const upd = () => {
     if (!done) { asked = false; $('#hand').textContent = 'Hand in'; const r = cs.filter(c => c.c.ready()).length; $('#st').textContent = `${r} of ${cs.length} questions done`; }
-    else { const g = cs.reduce((a, c) => a + c.c.score(), 0); $('#st').textContent = `${g} out of 30 marks`; S.test = Math.max(S.test || 0, g); cs.forEach(c => note(c.s, c.c)); save(); }
+    else { const g = cs.reduce((a, c) => a + c.c.score(), 0); $('#st').textContent = `${g} out of ${total} marks`; if (!S.tests[t.id] || g > S.tests[t.id][0]) S.tests[t.id] = [g, total]; cs.forEach(c => note(c.s, c.c)); save(); }
   };
   for (const [h, v, st] of parts) {
     const sec = el(`<section><h2>${h}</h2>${vi(v)}</section>`);
-    st.forEach(s => { const c = T[s.t](s, { exam: true, change: () => $('#st') && upd(), finish() {} }); cs.push({ s, c }); $('h2 span', c.el).prepend(`${cs.length}. `); sec.append(c.el); });
+    st.forEach(s => { const c = T[s.t](s, { exam: true, change: () => $('#st') && upd(), finish() {} }); cs.push({ s, c }); total += c.max; $('h2 span', c.el).prepend(`${cs.length}. `); sec.append(c.el); });
     $('#parts').append(sec);
   }
+  $('#intro').textContent = `${total} marks. Read every question carefully. You see the answers at the end.`;
   upd();
   $('#hand').onclick = () => {
-    if (done) return test();
+    if (done) return test(t);
     const miss = cs.filter(c => !c.c.ready());
     if (miss.length && !asked) { asked = true; $('#st').textContent = `${miss.length} not finished. Hand in anyway?`; $('#hand').textContent = 'Yes, hand in'; miss[0].c.el.scrollIntoView({ block: 'center' }); return; }
     done = true; cs.forEach(c => c.c.grade()); upd(); addStars(cs.reduce((a, c) => a + c.c.score(), 0)); $('#hand').textContent = 'New test'; scrollTo(0, 0);
     $('.paper h1').textContent = 'Your answers are marked';
-    $('.paper .narrow p').textContent = 'Scroll down to check each answer.';
+    $('#intro').textContent = 'Scroll down to check each answer.';
   };
   scrollTo(0, 0);
 }
@@ -525,13 +575,13 @@ function test() {
 function route() {
   hush(); if (out) { out.disconnect(); out = null; }
   const h = location.hash.slice(1) || 'home', a = ACTS.find(x => x.key === h), [u, v] = h.split('-'), un = unitOf(u);
-  if (a) runAct(a); else if (h === 'test') test(); else if (h === 'quiz') quiz(); else if (h === 'mistakes') mistakes(); else if (h === 'words') words(UNITS[0]);
+  if (a) runAct(a); else if (h === 'test') tests(); else if (u === 'test' && TESTS.some(t => t.id === v)) test(TESTS.find(t => t.id === v)); else if (h === 'quiz') quiz(); else if (h === 'mistakes') mistakes(); else if (h === 'words') words(UNITS[0]);
   else if (un && v === 'learn') learn(un); else if (un && v === 'words') words(un); else if (un && v === 'cards') words(un, true); else if (un) unitPage(un); else home();
   scrollTo(0, 0);
 }
 const lang = () => { document.body.classList.toggle('novi', !S.vi); $('#lang').setAttribute('aria-pressed', S.vi); };
 $('#lang').onclick = () => { S.vi = !S.vi; save(); lang(); };
-$('#reset').onclick = e => { const b = e.target; if (b.dataset.y) { S.best = {}; S.wrong = {}; S.test = null; S.stars = 0; $('#stars').textContent = 0; save(); delete b.dataset.y; b.textContent = 'Xóa tiến độ'; location.hash === '#home' || !location.hash ? route() : location.hash = 'home'; } else { b.dataset.y = 1; b.textContent = 'Bấm lần nữa để xóa hết tiến độ'; setTimeout(() => { delete b.dataset.y; b.textContent = 'Xóa tiến độ'; }, 4000); } };
+$('#reset').onclick = e => { const b = e.target; if (b.dataset.y) { S.best = {}; S.wrong = {}; S.tests = {}; S.seen = {}; S.stars = 0; $('#stars').textContent = 0; save(); delete b.dataset.y; b.textContent = 'Xóa tiến độ'; location.hash === '#home' || !location.hash ? route() : location.hash = 'home'; } else { b.dataset.y = 1; b.textContent = 'Bấm lần nữa để xóa hết tiến độ'; setTimeout(() => { delete b.dataset.y; b.textContent = 'Xóa tiến độ'; }, 4000); } };
 addEventListener('hashchange', route);
 $('#stars').textContent = S.stars || 0; lang(); route();
 }

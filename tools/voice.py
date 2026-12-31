@@ -87,7 +87,9 @@ def pack(wav, size=260000):
         if buf and len(buf) + len(b) > size: (out / f'{n}.mp3').write_bytes(buf); n += 1; buf = b''
         idx[key(t)] = [n, len(buf), len(b)]; buf += b
     (out / f'{n}.mp3').write_bytes(buf)
-    (HERE.parent / 'voice.js').write_text('/* Do tools/voice.py tạo ra: câu -> [file trong voice/, vị trí, độ dài] */\nwindow.VOICE = {\n' + ',\n'.join(f'{json.dumps(k)}:{json.dumps(v, separators=(",", ":"))}' for k, v in idx.items()) + '\n};\n')
+    v = hashlib.md5(b''.join((out / f'{i}.mp3').read_bytes() for i in range(n + 1))).hexdigest()[:6]   # tên file đổi theo bản, để máy không lấy nhầm file cũ
+    for i in range(n + 1): (out / f'{i}.mp3').rename(out / f'{v}-{i}.mp3')
+    (HERE.parent / 'voice.js').write_text(f'window.VOICE_V = "{v}";\n/* Do tools/voice.py tạo ra: câu -> [số file trong voice/, vị trí, độ dài] */\nwindow.VOICE = {{\n' + ',\n'.join(f'{json.dumps(k)}:{json.dumps(v, separators=(",", ":"))}' for k, v in idx.items()) + '\n};\n')
     print(len(idx), 'câu,', n + 1, 'file,', sum(f.stat().st_size for f in out.glob('*.mp3')) // 1024, 'KB')
 
 if __name__ == '__main__':

@@ -2,6 +2,8 @@
    mc:   [câu hỏi, đáp án đúng, [đáp án sai], giải thích tiếng Việt, hình (tùy chọn)]
    tf:   [câu, true/false, giải thích]
    write: [câu hỏi, [các cụm từ đúng thứ tự], câu hỏi tiếng Việt, hình (tùy chọn)]
+   fix:  [phần đúng, phần có một từ sai, từ sai, từ đúng, giải thích, hình (tùy chọn)]
+   read: { title, text, pic, rows:[[trước, [lựa chọn], đáp án, sau]] }
    bank: { s:[["trước ___ sau","đáp án"]], extra:["từ thừa"] }
    sort: { q, bins:[tên nhóm], items:[[hình, chữ, số thứ tự nhóm]] }   venn: bins = [trái, cả hai, phải] */
 const UNITS = [
@@ -81,6 +83,42 @@ const UNITS = [
       ['Write two ways we can sort humans.', ['We can sort', 'humans', 'by hair colour', 'and height.'], 'Viết 2 cách phân loại con người.'],
       ['Look at Leo and Ben. What is similar? What is different?', ['They both have', 'short hair,', 'but Ben has', 'red hair.'], 'Hai bạn giống nhau và khác nhau ở điểm nào?', 'faces:leo,ben'],
       ['Why can a fingerprint help us identify a person?', ['Every person', 'has', 'a different', 'fingerprint.'], 'Vì sao vân tay giúp ta nhận ra một người?', 'print:whorl']
+    ] },
+    { id: 'fix', name: 'Find the mistake', vi: 'Tìm từ sai', fix: [
+      ['We look at a fingerprint', 'to tally a person.', 'tally', 'identify', 'Vân tay giúp nhận ra (identify) một người.', 'print:whorl'],
+      ['Height means', 'how old a person is.', 'old', 'tall', 'Height là chiều cao: how tall. How old là tuổi (age).', 'em:ruler'],
+      ['Freckles are', 'small spots on your hair.', 'hair', 'skin', 'Tàn nhang nằm trên da (skin).', 'face:freckles'],
+      ['One full group of tally marks has', 'four lines.', 'four', 'five', 'Một bó đủ có 5 vạch.', 'marks:5'],
+      ['We measure height', 'with a clock.', 'clock', 'ruler', 'Đo chiều cao bằng thước (ruler).'],
+      ['Twins look', 'very different.', 'different', 'similar', 'Hai bạn sinh đôi trông rất giống nhau (similar).', 'faces:mia,mia']
+    ] },
+    { id: 'read', name: 'Read and answer', vi: 'Đọc đoạn văn ngắn', read: [
+      { title: 'My friend Ken', text: 'This is my friend Ken. He is eight years old. He has short brown hair. He wears glasses. I am eight years old too, but my hair is long and black.', pic: 'faces:ken', rows: [['Ken is', ['eight', 'ten'], 'eight', 'years old.'], ['Ken has', ['short', 'long'], 'short', 'hair.'], ['Ken wears', ['a hat', 'glasses'], 'glasses'], ['Ken and the writer have the same', ['age', 'hair colour'], 'age']] },
+      { title: 'Eye colours in our class', text: 'We sorted our class by eye colour. Twelve children have brown eyes. Five children have blue eyes. Two children have green eyes. We used tally marks to count.', pic: 'tally:Brown=12,Blue=5,Green=2', rows: [['The children sorted by', ['hair colour', 'eye colour'], 'eye colour'], ['Most children have', ['brown', 'blue'], 'brown', 'eyes.'], ['The smallest group has', ['blue', 'green'], 'green', 'eyes.'], ['There are', ['five', 'two'], 'five', 'children with blue eyes.']] }
+    ] },
+    // chỉ dùng cho đề thi thử, không hiện thành ô riêng
+    { id: 'more', name: 'More test questions', vi: 'Câu hỏi thêm cho đề thi', hidden: 1, mc: [
+      ['A detective looks at a fingerprint. What can the detective do?', 'identify a person', ['measure a person', 'draw a leaf', 'hear a sound'], 'Vân tay giúp nhận ra một người (identify).'],
+      ['How many lines are in one full group of tally marks?', '5', ['4', '6', '10'], 'Một bó đủ có 5 vạch, vạch thứ 5 gạch chéo.'],
+      ['Which word means "how old a person is"?', 'age', ['height', 'trait', 'group'], 'Age là tuổi.'],
+      ['Leo has blonde hair and Ana has black hair. What can we say?', 'Their hair colour is different.', ['Their hair colour is similar.', 'They have the same hair.', 'They have no hair.'], 'Vàng và đen là khác nhau (different).', 'faces:leo,ana'],
+      ['Where is your fingerprint?', 'on the end of your finger', ['on your elbow', 'on your knee', 'on your nose'], 'Vân tay nằm ở đầu ngón tay.'],
+      ['Which two children wear glasses?', 'Zoe and Ken', ['Leo and Mia', 'Zoe and Mia', 'Ken and Leo'], 'Zoe và Ken đeo kính.', 'faces:zoe,leo,ken,mia'],
+      ['Who has freckles?', 'Ben', ['Ana', 'Mia'], 'Ben có tàn nhang trên mặt.', 'faces:ana,ben,mia'],
+      ['Who has short blonde hair?', 'Leo', ['Mia', 'Ken'], 'Leo tóc ngắn màu vàng.', 'faces:mia,ken,leo'],
+      ['What do we use to measure height?', 'a ruler', ['a clock', 'a mirror', 'a spoon'], 'Đo chiều cao bằng thước (ruler).']
+    ], tf: [
+      ['All humans have similar bodies.', true, 'Ai cũng có đầu, hai tay, hai chân.'],
+      ['We can see a person\'s favourite food when we look at their face.', false, 'Món ăn yêu thích không nhìn thấy được.'],
+      ['A fingerprint can help us identify a person.', true, 'Vân tay mỗi người đều khác nhau.'],
+      ['The fifth tally line goes across the other four.', true, 'Vạch thứ 5 gạch chéo qua 4 vạch trước.'],
+      ['Height means how old you are.', false, 'Height là chiều cao, tuổi là age.'],
+      ['Twins have different fingerprints.', true, 'Kể cả hai bạn sinh đôi cũng có vân tay khác nhau.']
+    ], bank: [
+      { s: [['We measure ___ with a ruler.', 'height'], ['A loop is a shape of a ___.', 'fingerprint'], ['Five lines make one full group of ___ marks.', 'tally'], ['Red hair and black hair are ___ hair colours.', 'different'], ['We can ___ humans into groups.', 'sort']], extra: ['freckles'] }
+    ], write: [
+      ['How are Mia and Leo different?', ['Mia has', 'black hair,', 'but Leo has', 'blonde hair.'], 'Mia và Leo khác nhau ở điểm nào?', 'faces:mia,leo'],
+      ['How do we tally people?', ['We draw', 'one line', 'for each', 'person.'], 'Ta gạch vạch để đếm người như thế nào?', 'marks:7']
     ] }
   ]
 },
@@ -158,6 +196,41 @@ const UNITS = [
       ['Why do scientists put living things into groups?', ['Living things', 'in groups', 'are easier', 'to study.'], 'Vì sao nhà khoa học chia sinh vật thành nhóm?', 'em:tiger,flower,spider'],
       ['Write two ways we can sort animals.', ['We can sort', 'animals', 'by habitat', 'and number of legs.'], 'Viết 2 cách phân loại động vật.', 'em:fish,rabbit,ant'],
       ['A duck and a parrot are in the same group. What do they have in common?', ['They both', 'have', 'feathers', 'and wings.'], 'Vịt và vẹt có điểm gì chung?', 'em:duck,parrot']
+    ] },
+    { id: 'fix', name: 'Find the mistake', vi: 'Tìm từ sai', fix: [
+      ['A rabbit is covered in', 'soft scales.', 'scales', 'fur', 'Thỏ có lông mao (fur).', 'em:rabbit'],
+      ['A spider has', 'six long legs.', 'six', 'eight', 'Nhện có 8 chân.', 'em:spider'],
+      ['The habitat of a shark', 'is the forest.', 'forest', 'sea', 'Cá mập sống ở biển (sea).', 'em:shark'],
+      ['A parrot is covered in', 'colourful fur.', 'fur', 'feathers', 'Vẹt là chim nên có lông vũ (feathers).', 'em:parrot'],
+      ['We breathe', 'air with our legs.', 'legs', 'lungs', 'Ta thở bằng phổi (lungs).'],
+      ['Scientists', 'eat living things into groups.', 'eat', 'sort', 'Nhà khoa học phân loại (sort) sinh vật thành nhóm.']
+    ] },
+    { id: 'read', name: 'Read and answer', vi: 'Đọc đoạn văn ngắn', read: [
+      { title: 'At the zoo', text: 'Rosa is a zookeeper. She looks after many animals. The tiger has fur and four legs. The parrot has feathers and two legs. The snake has scales and no legs.', pic: 'em:tiger,parrot,snake', rows: [['Rosa is a', ['zookeeper', 'scientist'], 'zookeeper'], ['The tiger has', ['feathers', 'fur'], 'fur'], ['The parrot has', ['two', 'four'], 'two', 'legs.'], ['The animal with no legs is the', ['tiger', 'snake'], 'snake']] },
+      { title: 'The pond', text: 'A pond is a habitat. Fish and frogs live there. A fish has scales and it can swim. A frog has four legs. Ducks swim on the water, and they can fly too.', pic: 'em:fish,frog,duck', rows: [['A pond is a', ['living thing', 'habitat'], 'habitat'], ['A fish has', ['scales', 'fur'], 'scales'], ['A frog has', ['six', 'four'], 'four', 'legs.'], ['A duck can swim and', ['fly', 'read'], 'fly']] }
+    ] },
+    // chỉ dùng cho đề thi thử, không hiện thành ô riêng
+    { id: 'more', name: 'More test questions', vi: 'Câu hỏi thêm cho đề thi', hidden: 1, mc: [
+      ['Which animal has feathers?', 'owl', ['rabbit', 'snake', 'frog'], 'Cú là chim nên có lông vũ.'],
+      ['Where does a whale live?', 'in water', ['in a tree', 'in a nest', 'on a farm'], 'Cá voi sống dưới nước.', 'em:whale'],
+      ['Which two animals both have fur?', 'a cat and a rabbit', ['a fish and a snake', 'a duck and a parrot', 'a frog and a snail'], 'Mèo và thỏ đều có lông mao.'],
+      ['A duck can fly and swim. Where does it go in the Venn diagram?', 'in the middle', ['only in the "fly" circle', 'only in the "swim" circle', 'outside the circles'], 'Phần giữa dành cho con vật thuộc cả hai nhóm.', 'em:duck'],
+      ['Which one is a non-living thing?', 'book', ['bee', 'tree', 'worm'], 'Quyển sách không sống.'],
+      ['What does a zookeeper do?', 'looks after animals', ['drives a bus', 'teaches maths', 'makes bread'], 'Zookeeper là người chăm sóc thú.'],
+      ['Which animal has more than four legs?', 'ladybird', ['horse', 'penguin', 'lizard'], 'Bọ rùa có 6 chân.'],
+      ['What is a habitat?', 'the place where an animal lives', ['the food an animal eats', 'the sound an animal makes', 'the colour of an animal'], 'Habitat là môi trường sống.']
+    ], tf: [
+      ['Fish and snakes have scales.', true, 'Cá và rắn đều có vảy.'],
+      ['A penguin has feathers.', true, 'Chim cánh cụt là chim nên có lông vũ.'],
+      ['A butterfly has four legs.', false, 'Bướm có 6 chân.'],
+      ['A balloon is a living thing.', false, 'Bong bóng không sống.'],
+      ['A snake and a worm both have no legs.', true, 'Rắn và giun đều không có chân.'],
+      ['The middle of a Venn diagram is for things in no group.', false, 'Phần giữa là của những vật thuộc cả hai nhóm.']
+    ], bank: [
+      { s: [['A flower is a ___ thing.', 'living'], ['An owl is covered in ___.', 'feathers'], ['The middle of a Venn diagram means ___.', 'both'], ['A horse has four ___.', 'legs'], ['The ___ looks after the animals.', 'zookeeper']], extra: ['habitat'] }
+    ], write: [
+      ['What is the habitat of a whale?', ['The habitat', 'of a whale', 'is', 'the sea.'], 'Môi trường sống của cá voi là gì?', 'em:whale'],
+      ['How are a fish and a snake similar?', ['A fish and a snake', 'are similar', 'because they have', 'scales.'], 'Cá và rắn giống nhau ở điểm nào?', 'em:fish,snake']
     ] }
   ]
 },
@@ -240,6 +313,41 @@ const UNITS = [
       ['Which body parts do we use to hear and to touch?', ['We hear with', 'our ears', 'and touch with', 'our skin.'], 'Ta nghe và sờ bằng bộ phận nào?', 'em:ear,hand'],
       ['You cannot see, but you hold sandpaper. How do you know what it is?', ['I use touch.', 'My skin feels', 'that it is', 'rough.'], 'Không nhìn thấy, sao con biết đó là giấy nhám?'],
       ['Write one loud sound and one quiet sound.', ['A motorbike', 'is loud,', 'but a clock', 'is quiet.'], 'Viết 1 âm thanh to và 1 âm thanh nhỏ.', 'em:motorbike,clock']
+    ] },
+    { id: 'fix', name: 'Find the mistake', vi: 'Tìm từ sai', fix: [
+      ['We hear', 'with our eyes.', 'eyes', 'ears', 'Ta nghe bằng tai (ears).', 'em:ear'],
+      ['A trumpet makes', 'a very quiet sound.', 'quiet', 'loud', 'Kèn trumpet phát ra âm thanh to (loud).', 'em:trumpet'],
+      ['Sandpaper', 'has a smooth surface.', 'smooth', 'rough', 'Giấy nhám thô ráp (rough).'],
+      ['Ice feels', 'hot and wet.', 'hot', 'cold', 'Đá lạnh (cold) và ướt.', 'em:ice'],
+      ['We have', 'three senses.', 'three', 'five', 'Chúng ta có 5 giác quan.'],
+      ['A blindfold', 'covers your ears.', 'ears', 'eyes', 'Khăn bịt mắt che mắt (eyes).']
+    ] },
+    { id: 'read', name: 'Read and answer', vi: 'Đọc đoạn văn ngắn', read: [
+      { title: 'A walk in the park', text: 'Tom walks in the park. He hears a loud motorbike. Then he hears a quiet sound. It is a bee. He touches a tree. The bark feels rough. The grass is wet.', pic: 'em:motorbike,bee,tree', rows: [['The motorbike is', ['loud', 'quiet'], 'loud'], ['The quiet sound is a', ['bell', 'bee'], 'bee'], ['The bark feels', ['rough', 'smooth'], 'rough'], ['The grass is', ['dry', 'wet'], 'wet']] },
+      { title: 'The mystery box', text: 'Mia puts on a blindfold. She cannot see. She puts her hand in a box. She feels something cold, smooth and wet. It is an ice cube! Mia used her sense of touch.', pic: 'faces:mia', rows: [['With the blindfold on, Mia cannot', ['see', 'hear'], 'see'], ['The ice cube feels', ['hot', 'cold'], 'cold'], ['The ice cube is also', ['smooth', 'rough'], 'smooth'], ['Mia used her sense of', ['taste', 'touch'], 'touch']] }
+    ] },
+    // chỉ dùng cho đề thi thử, không hiện thành ô riêng
+    { id: 'more', name: 'More test questions', vi: 'Câu hỏi thêm cho đề thi', hidden: 1, mc: [
+      ['A bird sings in a tree. Which sense tells you?', 'hearing', ['touch', 'taste', 'smell'], 'Nghe tiếng chim hót bằng thính giác (hearing).'],
+      ['You close your eyes and stroke a cat. Which sense tells you it is soft?', 'touch', ['sight', 'taste', 'hearing'], 'Sờ thấy mềm là nhờ xúc giác (touch).', 'em:cat'],
+      ['Which sound is the loudest?', 'a plane taking off', ['a clock ticking', 'a whisper', 'a leaf falling'], 'Máy bay cất cánh to nhất.'],
+      ['What does a blindfold cover?', 'your eyes', ['your ears', 'your hands', 'your nose'], 'Blindfold là khăn bịt mắt.'],
+      ['Which one feels smooth?', 'a mirror', ['a brick', 'tree bark', 'sandpaper'], 'Gương nhẵn (smooth).'],
+      ['Where do you have skin?', 'all over your body', ['only on your hands', 'only on your face', 'only on your feet'], 'Da ở khắp cơ thể.'],
+      ['Why is pain useful?', 'It tells us that something can hurt us.', ['It makes us hungry.', 'It helps us hear.', 'It makes sounds quiet.'], 'Cảm giác đau báo cho ta tránh xa vật nguy hiểm.'],
+      ['Which one feels cold?', 'ice', ['fire', 'hot soup', 'the sun'], 'Đá lạnh (cold).']
+    ], tf: [
+      ['The skin is a sense organ.', true, 'Da là cơ quan của xúc giác.'],
+      ['A whisper is a quiet sound.', true, 'Thì thầm là âm thanh nhỏ.'],
+      ['Tree bark feels smooth.', false, 'Vỏ cây thô ráp (rough).'],
+      ['We have ten senses.', false, 'Chúng ta có 5 giác quan.'],
+      ['Your ears can hear when your eyes are closed.', true, 'Nhắm mắt thì tai vẫn nghe.'],
+      ['Pain tells us to move away from something that can hurt us.', true, 'Cảm giác đau giúp ta tránh nguy hiểm.']
+    ], bank: [
+      { s: [['A trumpet makes a ___ sound.', 'loud'], ['Tree bark feels ___.', 'rough'], ['We use our ___ to see.', 'eyes'], ['We use our ___ to smell.', 'nose'], ['The skin is a sense ___.', 'organ']], extra: ['quiet'] }
+    ], write: [
+      ['How does a mirror feel? How does a brick feel?', ['A mirror feels', 'smooth,', 'but a brick feels', 'rough.'], 'Sờ gương và gạch thấy thế nào?', 'em:mirror,brick'],
+      ['How do you point to a sound when you wear a blindfold?', ['I listen', 'with my ears', 'and point', 'to the sound.'], 'Bịt mắt thì làm sao chỉ đúng hướng âm thanh?', 'em:bell']
     ] }
   ]
 }
@@ -304,6 +412,20 @@ const TILE = {
   same: ['girl', 'Compare two children.'], finger: ['magnifier', 'Loop, whorl or arch?'], marks: ['abacus', 'Count and read tally marks.'],
   mc: ['check', 'Choose one answer from four.'], tf: ['hand', 'Read the sentence. Is it true?'], face: ['girl', 'Describe the child in the picture.'], pair: ['eye', 'What is similar? What is different?'],
   bank: ['pencil', 'Use the words in the box.'], sort: ['basket', 'Put each picture in the correct group.'], tally: ['numbers', 'Answer questions about a chart.'], write: ['memo', 'Put the words in order to make the answer.'],
+  fix: ['magnifier', 'One word is wrong. Can you find it?'], read: ['book', 'Read a short text. Choose the correct words.'],
   cover: ['tiger', 'Sort by body, legs and habitat.'], plants: ['tree', 'Sort living things and plants.'], venn: ['duck', 'Which animals belong to both groups?'], odd: ['car', 'Find the one that does not belong.'],
   sound: ['ear', 'Listen. What makes the sound?'], organ: ['nose', 'Put each organ with its sense.'], order: ['trumpet', 'Put the sounds in order.'], opp: ['ice', 'Rough and smooth, loud and quiet.']
 };
+/* Các đề thi thử. parts: [dạng, số câu hoặc số mục]. Mỗi lần mở, câu hỏi được bốc lại, ưu tiên câu chưa gặp. */
+const TESTS = [
+  { id: '1', icon: 'memo', name: 'Test 1: Classic', vi: 'Đề tổng hợp quen thuộc', parts: [['mc', 9], ['tf', 6], ['bank', 4], ['sort', 5], ['spell', 2], ['write', 2]] },
+  { id: '2', icon: 'picture', name: 'Test 2: Pictures', vi: 'Đề nhìn hình', parts: [['name', 6], ['game', 6], ['face', 4], ['sort', 5], ['tally', 3], ['spell', 2], ['write', 2]] },
+  { id: '3', icon: 'headphones', name: 'Test 3: Listening', vi: 'Đề nghe', parts: [['listen', 6], ['sound', 3], ['mc', 6], ['order', 4], ['bank', 4], ['fix', 3], ['write', 2]] },
+  { id: '4', icon: 'book', name: 'Test 4: Reading', vi: 'Đề đọc hiểu', parts: [['read', 8], ['tf', 6], ['mean', 4], ['fix', 4], ['spell', 2], ['write', 3]] },
+  { id: '5', icon: 'basket', name: 'Test 5: Sorting', vi: 'Đề phân loại, biểu đồ Ven', parts: [['sort', 10], ['venn', 4], ['odd', 3], ['tally', 3], ['pic', 4], ['fix', 2], ['write', 2]] },
+  { id: '6', icon: 'trophy', name: 'Test 6: Challenge', vi: 'Đề khó hơn', parts: [['mc', 6], ['read', 4], ['bank', 4], ['fix', 4], ['mean', 3], ['whole', 3], ['write', 3]] },
+  { id: 'u1', icon: 'girl', name: 'Unit 3.4 test', vi: 'Đề riêng Unit 3.4', units: ['u1'], parts: [['mc', 5], ['tf', 4], ['bank', 4], ['fix', 3], ['spell', 2], ['write', 1]] },
+  { id: 'u2', icon: 'tiger', name: 'Unit 3.5 test', vi: 'Đề riêng Unit 3.5', units: ['u2'], parts: [['mc', 5], ['tf', 3], ['sort', 5], ['fix', 3], ['spell', 2], ['write', 1]] },
+  { id: 'u3', icon: 'ear', name: 'Unit 4.1 test', vi: 'Đề riêng Unit 4.1', units: ['u3'], parts: [['mc', 5], ['tf', 4], ['read', 4], ['listen', 3], ['spell', 2], ['write', 1]] },
+  { id: 'mix', icon: 'question', name: 'Surprise test', vi: 'Đề bất ngờ, mỗi lần một cấu trúc' }
+];
